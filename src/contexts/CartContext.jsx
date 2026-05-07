@@ -5,6 +5,11 @@ import { useLocalStorage } from '../hooks/useLocalStorage';
 const CartContext = createContext();
 
 export function CartProvider({ children }) {
+  // Корзина живёт в localStorage — это ВРЕМЕННО, пока нет бэкенда.
+  // Плюс: пользователь не теряет товары при перезагрузке.
+  // Минус: с другого устройства корзину не подхватишь, в инкогнито она пустая.
+  // Когда поднимем API — переедем на сервер, localStorage оставлю как
+  // оффлайн-fallback (или выпилю, если будет лишним).
   const [cart, setCart] = useLocalStorage('cart', []);
   const [isOpen, setIsOpen] = useState(false);
   const [panelView, setPanelView] = useState('cart');
@@ -16,7 +21,10 @@ export function CartProvider({ children }) {
   const [toastMessage, setToastMessage] = useState('');
   const toastTimerRef = useRef(null);
 
-  // Body scroll lock
+  // Лочим body, пока корзина-панель открыта — иначе на мобилке за панелью
+  // прокручивается фоновая страница, и это бесит. Знаю, что трогать
+  // document.body.style напрямую — грязновато, но тащить react-remove-scroll
+  // ради одного места не хочу. Если появится второй modal — переделаю.
   useEffect(() => {
     document.body.style.overflow = isOpen ? 'hidden' : '';
     return () => { document.body.style.overflow = ''; };
@@ -111,6 +119,10 @@ export function CartProvider({ children }) {
     }
   }, []);
 
+  // Валидация формы оформления. Email тут опциональный: если поле пустое —
+  // не ругаемся (некоторые в Китае дают только телефон), если заполнено —
+  // проверяем формат. Телефон 7–15 цифр: мне приходили номера из РФ, КНР
+  // и пары европейских стран — этот диапазон покрывает всех.
   const validateCheckout = useCallback((t) => {
     const errors = {};
     if (!checkoutForm.name.trim()) errors.name = t('checkout.error.name');
@@ -126,6 +138,10 @@ export function CartProvider({ children }) {
     return Object.keys(errors).length === 0;
   }, [checkoutForm]);
 
+  // Фейковая задержка 400мс перед "успехом" — чтобы кнопка не моргала
+  // мгновенно и юзер успел увидеть состояние "отправляется". Когда тут
+  // появится реальный fetch на бэкенд — задержка уйдёт сама вместе с
+  // setTimeout, не забыть.
   const submitCheckout = useCallback((t, onSuccess) => {
     if (!validateCheckout(t)) return false;
     const orderItems = cart.map(item => ({ ...item }));

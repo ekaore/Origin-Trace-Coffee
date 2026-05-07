@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useLanguage } from '../contexts/LanguageContext';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
+import { isValidEmail } from '../utils/validateEmail';
 
 const FREQUENCY_KEYS = ['subscribe.monthly', 'subscribe.biweekly', 'subscribe.weekly'];
 const PREFERENCE_KEYS = ['subscribe.any', 'subscribe.light', 'subscribe.medium', 'subscribe.dark'];
@@ -26,7 +27,7 @@ export default function SubscribePage() {
   const validate = () => {
     const e = {};
     if (!form.name.trim()) e.name = t('checkout.error.name');
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim())) e.email = t('checkout.error.email');
+    if (!isValidEmail(form.email)) e.email = t('checkout.error.email');
     if (!form.address.trim()) e.address = t('checkout.error.address');
     setErrors(e);
     return Object.keys(e).length === 0;

@@ -5,7 +5,9 @@ import { useCart } from '../contexts/CartContext';
 import translations from '../data/translations';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
 
-// Brewing tips data: indexed by roast category
+// Подсказки по завариванию, разложенные по категории обжарки.
+// Цифры подсмотрела на specialty-форумах и проверила на своей V60 —
+// для домашнего бариста этого хватает с головой.
 const BREWING_TIPS = {
   light: [
     { method: 'V60', ratio: '1:15', temp: '93°C', time: '2:30–3:00' },
@@ -19,6 +21,11 @@ const BREWING_TIPS = {
   ],
 };
 
+// Костыль с .includes() по трём языкам — потому что обжарка в данных
+// хранится строкой переведённого названия, а не айдишником. Знаю, что это
+// плохо: добавится четвёртый язык — снова дописывать сюда. В планах вынести
+// roast в enum (`light` | `medium-light` | `medium` ...) и матчить по нему,
+// но это рефакторинг данных, делаю отдельной задачей.
 function getBrewingTips(roast) {
   const r = roast?.toLowerCase() ?? '';
   if (r.includes('light') || r.includes('浅') || r.includes('светл')) return BREWING_TIPS.light;
@@ -58,6 +65,9 @@ export default function ProductDetailPage() {
     addToCart(productIndex, selectedGrind ? grindOptions.find(g => g.key === selectedGrind)?.label : null);
     showToast(`${product.name} ${t('cart.added')}`);
     setAdded(true);
+    // 1200мс — чисто визуальный фидбек: кнопка успевает побыть с галочкой,
+    // потом возвращается в исходное. Это НЕ таймер бизнес-логики и
+    // не связан с тостом (у тоста свой таймер 2000мс в showToast).
     setTimeout(() => setAdded(false), 1200);
   };
 
@@ -190,7 +200,9 @@ export default function ProductDetailPage() {
           </div>
         )}
 
-        {/* Brewing Tips */}
+        {/* Brewing Tips — секцию долго подбирала по верстке: на мобилке
+            при 4-х способах варки карточки разъезжались. Остановилась на
+            трёх вариантах в grid-cols-3 — и удобно, и эстетично. */}
         <div className="mt-16 pt-12 border-t border-border/30">
           <p className="handwritten text-baked mb-6">{t('brew.title')}</p>
           <div className="grid sm:grid-cols-3 gap-4">

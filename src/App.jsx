@@ -15,6 +15,16 @@ import SubscribePage from './pages/SubscribePage';
 import WishlistPage from './pages/WishlistPage';
 import QuizPage from './pages/QuizPage';
 import NotFoundPage from './pages/NotFoundPage';
+import UnderConstruction from './pages/UnderConstruction';
+
+// Маленькая радость в DevTools при `npm run dev`. В прод-сборке Vite
+// import.meta.env.DEV становится false, и весь блок выпиливается tree-shaking.
+if (import.meta.env.DEV) {
+  console.log(
+    '%c☕ Origin Trace Coffee — dev сборка запущена',
+    'color:#a67c52;font-family:serif;font-size:13px;'
+  );
+}
 
 export default function App() {
   return (
@@ -31,6 +41,7 @@ export default function App() {
             <Route path="/subscribe"      element={<SubscribePage />} />
             <Route path="/wishlist"       element={<WishlistPage />} />
             <Route path="/quiz"           element={<QuizPage />} />
+            <Route path="/about"          element={<UnderConstruction />} />
             <Route path="*"              element={<NotFoundPage />} />
           </Routes>
           <Footer />
